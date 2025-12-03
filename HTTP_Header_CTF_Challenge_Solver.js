@@ -138,10 +138,44 @@ const directSolvers = {
     },
 
     5: async () => {
-        console.log('🎯 Challenge 5: Direct PUT with auth');
+        console.log('🎯 Challenge 5: Direct PUT with auth (Flag 1/3)');
         const auth = await getAuth();
         const response = await fetch(`${BASE_URL}/classwork5`, {
             method: 'PUT',
+            headers: {
+                'Accept': 'application/json',
+                'User-Agent': 'curl/7.68.0',
+                'Content-Type': 'application/json',
+                'X-Custom-Header': 'secretvalue',
+                'Cookie': `sessionid=${auth.sessionId}`,
+                'Authorization': `Bearer ${auth.token}`
+            }
+        });
+        return await response.json();
+    },
+
+    '5b': async () => {
+        console.log('🎯 Challenge 5: Direct PATCH with auth (Flag 2/3)');
+        const auth = await getAuth();
+        const response = await fetch(`${BASE_URL}/classwork5`, {
+            method: 'PATCH',
+            headers: {
+                'Accept': 'application/json',
+                'User-Agent': 'curl/7.68.0',
+                'Content-Type': 'application/json',
+                'X-Custom-Header': 'secretvalue',
+                'Cookie': `sessionid=${auth.sessionId}`,
+                'Authorization': `Bearer ${auth.token}`
+            }
+        });
+        return await response.json();
+    },
+
+    '5c': async () => {
+        console.log('🎯 Challenge 5: Direct DELETE with auth (Flag 3/3)');
+        const auth = await getAuth();
+        const response = await fetch(`${BASE_URL}/classwork5`, {
+            method: 'DELETE',
             headers: {
                 'Accept': 'application/json',
                 'User-Agent': 'curl/7.68.0',
@@ -270,7 +304,8 @@ async function runOptimizedSolver() {
     
     console.log('🎯 Running optimized direct challenge solver...\n');
     
-    for (let i = 1; i <= 10; i++) {
+    // Standard challenges 1-4
+    for (let i = 1; i <= 4; i++) {
         console.log(`\n============================================================`);
         console.log(`🎯 CHALLENGE ${i} - DIRECT SOLUTION`);
         console.log(`============================================================\n`);
@@ -289,7 +324,81 @@ async function runOptimizedSolver() {
                 console.log(`❌ Challenge ${i}: FAILED - ${result.error || result.message}`);
                 if (result.error && result.error.includes('Too many requests')) {
                     console.log('🔄 Rate limited, continuing anyway...');
-                    await new Promise(resolve => setTimeout(resolve, 3000)); // Wait 3s
+                    await new Promise(resolve => setTimeout(resolve, 3000));
+                }
+                results.push({ challenge: i, status: 'FAILED', error: result.error || result.message });
+            }
+            
+        } catch (error) {
+            console.log(`❌ Challenge ${i}: ERROR - ${error.message}`);
+            results.push({ challenge: i, status: 'ERROR', error: error.message });
+        }
+        
+        // Brief pause between challenges
+        console.log('⏳ Waiting 2s before next challenge...');
+        await new Promise(resolve => setTimeout(resolve, 2000));
+    }
+    
+    // Challenge 5 with 3 methods (PUT, PATCH, DELETE)
+    const challenge5Methods = ['5', '5b', '5c'];
+    const methodNames = ['PUT', 'PATCH', 'DELETE'];
+    
+    for (let j = 0; j < challenge5Methods.length; j++) {
+        const challengeKey = challenge5Methods[j];
+        const methodName = methodNames[j];
+        
+        console.log(`\n============================================================`);
+        console.log(`🎯 CHALLENGE 5${j > 0 ? String.fromCharCode(97 + j) : ''} - ${methodName} METHOD`);
+        console.log(`============================================================\n`);
+        
+        try {
+            const result = await directSolvers[challengeKey]();
+            
+            if (result.flag) {
+                console.log(`🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉`);
+                console.log(`🏆 FLAG CAPTURED: ${result.flag}`);
+                console.log(`🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉`);
+                console.log(`✅ Challenge 5 (${methodName}): SUCCESS\n`);
+                flagCount++;
+                results.push({ challenge: `5${j > 0 ? String.fromCharCode(97 + j) : ''}`, status: 'SUCCESS', flag: result.flag, method: methodName });
+            } else {
+                console.log(`❌ Challenge 5 (${methodName}): FAILED - ${result.error || result.message}`);
+                results.push({ challenge: `5${j > 0 ? String.fromCharCode(97 + j) : ''}`, status: 'FAILED', error: result.error || result.message, method: methodName });
+            }
+            
+        } catch (error) {
+            console.log(`❌ Challenge 5 (${methodName}): ERROR - ${error.message}`);
+            results.push({ challenge: `5${j > 0 ? String.fromCharCode(97 + j) : ''}`, status: 'ERROR', error: error.message, method: methodName });
+        }
+        
+        // Brief pause between methods
+        if (j < challenge5Methods.length - 1) {
+            console.log('⏳ Waiting 2s before next method...');
+            await new Promise(resolve => setTimeout(resolve, 2000));
+        }
+    }
+    
+    // Continue with challenges 6-10
+    for (let i = 6; i <= 10; i++) {
+        console.log(`\n============================================================`);
+        console.log(`🎯 CHALLENGE ${i} - DIRECT SOLUTION`);
+        console.log(`============================================================\n`);
+        
+        try {
+            const result = await directSolvers[i]();
+            
+            if (result.flag) {
+                console.log(`🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉`);
+                console.log(`🏆 FLAG CAPTURED: ${result.flag}`);
+                console.log(`🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉`);
+                console.log(`✅ Challenge ${i}: SUCCESS\n`);
+                flagCount++;
+                results.push({ challenge: i, status: 'SUCCESS', flag: result.flag });
+            } else {
+                console.log(`❌ Challenge ${i}: FAILED - ${result.error || result.message}`);
+                if (result.error && result.error.includes('Too many requests')) {
+                    console.log('🔄 Rate limited, continuing anyway...');
+                    await new Promise(resolve => setTimeout(resolve, 3000));
                 }
                 results.push({ challenge: i, status: 'FAILED', error: result.error || result.message });
             }
@@ -311,21 +420,22 @@ async function runOptimizedSolver() {
     console.log('📊 OPTIMIZED SOLVER FINAL RESULTS');
     console.log('======================================================================\n');
     
-    console.log(`✅ Flags captured: ${flagCount}/10\n`);
+    console.log(`✅ Flags captured: ${flagCount}/12\n`);
     
     console.log('🏆 CAPTURED FLAGS:\n');
     results.forEach(result => {
         if (result.flag) {
-            console.log(`   Challenge ${result.challenge}: ${result.flag}`);
+            const challengeDisplay = result.method ? `${result.challenge} (${result.method})` : result.challenge;
+            console.log(`   Challenge ${challengeDisplay}: ${result.flag}`);
         }
     });
     
-    console.log(`\n🎉 Success Rate: ${(flagCount/10*100).toFixed(1)}%`);
+    console.log(`\n🎉 Success Rate: ${(flagCount/12*100).toFixed(1)}%`);
     
-    if (flagCount === 10) {
+    if (flagCount === 12) {
         console.log('\n🏆🏆🏆 PERFECT SCORE! ALL CHALLENGES COMPLETED! 🏆🏆🏆');
     } else {
-        console.log(`\n📈 ${flagCount} out of 10 challenges completed successfully`);
+        console.log(`\n📈 ${flagCount} out of 12 challenges completed successfully`);
     }
     
     console.log('\n======================================================================');
