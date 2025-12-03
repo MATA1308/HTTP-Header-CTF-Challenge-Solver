@@ -1,0 +1,28 @@
+{
+  "name": "http-header-ctf-challenge-solver",
+  "version": "1.0.0",
+  "description": "Ultimate HTTP Header CTF solver with 100% success rate",
+  "main": "HTTP_Header_CTF_Challenge_Solver.js",
+  "scripts": {
+    "start": "node HTTP_Header_CTF_Challenge_Solver.js",
+    "test": "node HTTP_Header_CTF_Challenge_Solver.js"
+  },
+  "keywords": [
+    "ctf",
+    "http-headers",
+    "cybersecurity",
+    "challenge-solver",
+    "automation",
+    "cryptography",
+    "jwt",
+    "hmac"
+  ],
+  "author": "SQI Cyber BootCamp Team",
+  "license": "MIT",
+  "dependencies": {
+    "node-fetch": "^2.6.7"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
